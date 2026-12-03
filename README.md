@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MotoRoyale: Motorcycle Showroom and Sales Website
 
 A full-stack motorcycle dealership website.
@@ -92,3 +93,6 @@ Models: User, Bike, Category, TestRideBooking, Enquiry, Order, Wishlist, Review.
 ## Security notes
 
 Passwords are hashed with bcrypt (cost 12). JWTs are sent as Bearer tokens. Admin routes require `role: admin` on the server, and the admin session is stored separately from the customer session. Helmet, CORS allow-listing, rate limiting on auth routes, upload type and size limits, server-side price calculation for orders, and atomic stock reservation are in place. Tokens are kept in `localStorage`, which is simple but exposed to XSS; if that matters for your threat model, move to httpOnly cookies.
+=======
+# sparks_bikes
+>>>>>>> 7eebdf1dcc1cc3efde0e718f25059e0f4b63aa96
