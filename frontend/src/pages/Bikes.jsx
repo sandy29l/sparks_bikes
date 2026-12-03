@@ -77,7 +77,7 @@ export default function Bikes() {
               <option value="">All categories</option>{cats.map((c) => <option key={c._id} value={c.slug}>{c.name}</option>)}
             </select></div>
           <div className="filter-group"><span className="label">Brand</span>
-            {meta.brands.map((b) => <label key={b} className="check"><input type="checkbox" checked={list('brand').includes(b)} onChange={() => toggleIn('brand', b)} />{b}</label>)}</div>
+            {(meta?.brands || []).map((b) =>  <label key={b} className="check"><input type="checkbox" checked={list('brand').includes(b)} onChange={() => toggleIn('brand', b)} />{b}</label>)}</div>
           <div className="filter-group"><label className="label" htmlFor="f-price">Price range</label>
             <select id="f-price" className="select" value={bandIndex(PRICE_BANDS, p, 'minPrice', 'maxPrice')} onChange={(e) => setBand(PRICE_BANDS, +e.target.value, 'minPrice', 'maxPrice')}>
               {PRICE_BANDS.map((b, i) => <option key={b.label} value={i}>{b.label}</option>)}</select></div>
