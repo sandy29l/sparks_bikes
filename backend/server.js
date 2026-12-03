@@ -16,7 +16,15 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','), credentials: true }));
+const allowed = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim().replace(/\/$/, ''));
+app.use(cors({
+  origin: (origin, cb) => {
+    // no origin = server-to-server or curl; allow your listed sites and this project's Vercel deploys
+    if (!origin || allowed.includes(origin) || /^https:\/\/sparks-bikes(-[a-z0-9]+)*-santhosh-l-projects5\.vercel\.app$/.test(origin)) return cb(null, true);
+    return cb(null, false);
+  },
+  credentials: true,
+}));
 app.use(express.json({ limit: '1mb' }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
