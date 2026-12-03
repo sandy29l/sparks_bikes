@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const upload = require('../middleware/upload');
+const cloudUpload = require('../middleware/cloudUpload');
 const { adminOnly } = require('../middleware/auth');
 const admin = require('../controllers/adminController');
 const bikes = require('../controllers/bikeController');
@@ -12,8 +13,8 @@ router.use(adminOnly);
 router.get('/stats', admin.stats);
 
 router.get('/bikes', bikes.adminList);
-router.post('/bikes', upload.array('images', 10), bikes.create);
-router.put('/bikes/:id', upload.array('images', 10), bikes.update);
+router.post('/bikes', upload.array('images', 10), cloudUpload, bikes.create);
+router.put('/bikes/:id', upload.array('images', 10), cloudUpload, bikes.update);
 router.delete('/bikes/:id', bikes.remove);
 
 router.post('/categories', cats.create);

@@ -5,6 +5,7 @@ const Category = require('../models/Category');
 const Wishlist = require('../models/Wishlist');
 const { HttpError, asyncHandler } = require('../middleware/error');
 const { escapeRegex, isObjectId } = require('../utils/helpers');
+const cloud = require('../utils/cloudinary');
 
 const list = (v) => String(v).split(',').map((s) => s.trim()).filter(Boolean);
 const POPULATE = { path: 'category', select: 'name slug' };
@@ -135,7 +136,7 @@ const bikePayload = (req) => {
     const images = [
       ...(b.existingImages ? parseJSON(b.existingImages, 'existingImages') : []),
       ...String(b.imageUrls || '').split('\n').map((s) => s.trim()).filter((s) => /^https?:\/\//.test(s)),
-      ...(req.files || []).map((f) => `/uploads/${f.filename}`),
+      ...(req.files || []).map((f) => f.cloudUrl || `/uploads/${f.filename}`),
     ];
     b.images = images;
   }
@@ -143,8 +144,10 @@ const bikePayload = (req) => {
   return b;
 };
 
-const removeUploads = (urls = []) =>
+const removeUploads = (urls = []) => {
   urls.filter((u) => u.startsWith('/uploads/')).forEach((u) => fs.unlink(path.join(__dirname, '..', u), () => {}));
+  cloud.destroyUrls(urls.filter((u) => /^https:\/\/res\.cloudinary\.com\//.test(u))); // best effort, not awaited
+};
 
 exports.adminList = asyncHandler(async (req, res) => {
   const filter = req.query.q ? await buildFilter({ q: req.query.q }) : {};
