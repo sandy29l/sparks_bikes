@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 const { HttpError, asyncHandler } = require('./error');
-router.post('/setup-admin', c.setupAdmin);
+
 
 const readUser = async (req) => {
   const header = req.headers.authorization || '';
@@ -32,6 +32,7 @@ const adminOnly = [
   protect,
   (req, res, next) => (req.user.role === 'admin' ? next() : next(new HttpError(403, 'Admin access required'))),
 ];
+
 
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
