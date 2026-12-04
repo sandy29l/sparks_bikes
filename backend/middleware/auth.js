@@ -1,6 +1,8 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+
 const { HttpError, asyncHandler } = require('./error');
+router.post('/setup-admin', c.setupAdmin);
 
 const readUser = async (req) => {
   const header = req.headers.authorization || '';

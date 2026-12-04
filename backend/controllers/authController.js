@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const User = require('../models/User');
+const User = require('../models/User');
 const { HttpError, asyncHandler } = require('../middleware/error');
 const { signToken } = require('../middleware/auth');
 const { isValidPhone, normalizePhone } = require('../utils/helpers');
@@ -77,4 +78,54 @@ exports.resetPassword = asyncHandler(async (req, res) => {
   user.resetTokenExpires = undefined;
   await user.save();
   send(res, user);
+});
+
+
+
+exports.setupAdmin = asyncHandler(async (req, res) => {
+  const suppliedSecret = req.headers['x-setup-key'] || '';
+  const expectedSecret = process.env.SETUP_SECRET || '';
+
+  if (
+    !expectedSecret ||
+    Buffer.byteLength(suppliedSecret) !== Buffer.byteLength(expectedSecret) ||
+    !crypto.timingSafeEqual(
+      Buffer.from(suppliedSecret),
+      Buffer.from(expectedSecret)
+    )
+  ) {
+    throw new HttpError(401, 'Invalid setup authorization');
+  }
+
+  const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } = process.env;
+
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
+    throw new HttpError(500, 'Admin environment variables are missing or invalid');
+  }
+
+  const existingAdmin = await User.findOne({ role: 'admin' });
+
+  if (existingAdmin) {
+    throw new HttpError(409, 'An admin account already exists');
+  }
+
+  const email = ADMIN_EMAIL.trim().toLowerCase();
+
+  const existingUser = await User.findOne({ email });
+
+  if (existingUser) {
+    throw new HttpError(409, 'This email already belongs to another account');
+  }
+
+  const admin = await User.create({
+    name: ADMIN_NAME || 'Showroom Admin',
+    email,
+    password: ADMIN_PASSWORD,
+    role: 'admin'
+  });
+
+  res.status(201).json({
+    message: 'Admin account created successfully',
+    email: admin.email
+  });
 });
